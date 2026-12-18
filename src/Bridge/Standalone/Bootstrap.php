@@ -167,9 +167,13 @@ class Bootstrap
         // really care about performances here, we have really few commands
         // and it's OK to initialize them all, but we need to change their
         // name to shorten them.
+        //
+        // Application::add() was removed in symfony/console 8.0, and
+        // Application::addCommand() only exists since 7.4.
+        $register = \method_exists($application, 'addCommand') ? $application->addCommand(...) : $application->add(...);
         foreach ($commands as $name => $data) {
             list($callback, $description, $aliases) = $data;
-            $application->add(
+            $register(
                 new LazyCommand(
                     name: $name,
                     aliases: $aliases,
